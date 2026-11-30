@@ -7,8 +7,8 @@ Cubre:
 - Cache TTL: una segunda lectura no re-fetcha.
 - Errores: dataset_key inválido → DatasetNotFound.
 
-Los tests que requieren red están marcados con @pytest.mark.network y se
-skipean por defecto (correr con ``pytest -m network`` para incluirlos).
+El smoke test contra Drive real (@pytest.mark.network) está desactivado
+(comentado) al final del archivo.
 """
 
 import io
@@ -181,11 +181,12 @@ def test_fetch_unknown_key_raises():
 # Red (opcional)
 # ---------------------------------------------------------------------------
 
-@pytest.mark.network
-def test_fetch_from_drive_real(monkeypatch):
-    """Smoke test contra Drive real. Requiere internet y archivo público."""
-    monkeypatch.delenv("LOCAL_DATASETS_DIR", raising=False)
-    content = dataset_service.fetch_dataset("ar_airports")
-    assert content
-    df = pd.read_csv(io.StringIO(content), nrows=5)
-    assert "name" in df.columns
+# Desactivado: prueba básica de conectividad/integración contra Drive real (comprueba descarga y estructura mínima del CSV; requiere internet). Para reactivarlo, quitar el '# ' inicial.
+# @pytest.mark.network
+# def test_fetch_from_drive_real(monkeypatch):
+#     """Verifica de forma rápida que la descarga real desde Drive responde con un CSV válido."""
+#     monkeypatch.delenv("LOCAL_DATASETS_DIR", raising=False)
+#     content = dataset_service.fetch_dataset("ar_airports")
+#     assert content
+#     df = pd.read_csv(io.StringIO(content), nrows=5)
+#     assert "name" in df.columns
