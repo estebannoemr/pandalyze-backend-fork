@@ -25,10 +25,9 @@ from app.services.dataset_service import (
 )
 
 
-# Path al Z-DATASETS del repo (afuera del backend). Lo usamos como
-# LOCAL_DATASETS_DIR para los tests offline.
-_REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-_Z_DATASETS = _REPO_ROOT / "Z-DATASETS"
+# Carpeta con los CSV de los datasets, dentro del backend (pandalyze-backend/datasets).
+# Se usa como LOCAL_DATASETS_DIR para que los tests corran sin conexión.
+_LOCAL_DATASETS = Path(__file__).resolve().parent.parent / "datasets"
 
 
 @pytest.fixture(autouse=True)
@@ -41,11 +40,11 @@ def _clean_cache():
 
 @pytest.fixture
 def local_datasets(monkeypatch):
-    """Apunta LOCAL_DATASETS_DIR a Z-DATASETS si existe."""
-    if not _Z_DATASETS.exists():
-        pytest.skip(f"Z-DATASETS no disponible en {_Z_DATASETS}")
-    monkeypatch.setenv("LOCAL_DATASETS_DIR", str(_Z_DATASETS))
-    yield _Z_DATASETS
+    """Apunta LOCAL_DATASETS_DIR a pandalyze-backend/datasets si existe."""
+    if not _LOCAL_DATASETS.exists():
+        pytest.skip(f"Carpeta de datasets no disponible en {_LOCAL_DATASETS}")
+    monkeypatch.setenv("LOCAL_DATASETS_DIR", str(_LOCAL_DATASETS))
+    yield _LOCAL_DATASETS
 
 
 # ---------------------------------------------------------------------------
@@ -104,7 +103,7 @@ def test_fetch_uses_local_when_env_set(local_datasets):
 
 
 def test_fetch_local_for_all_keys(local_datasets):
-    """Todos los datasets se resuelven contra Z-DATASETS local."""
+    """Todos los datasets se resuelven contra la carpeta local datasets/."""
     registry = dataset_service.list_datasets()
     for key in registry:
         content = dataset_service.fetch_dataset(key)

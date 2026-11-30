@@ -6,7 +6,7 @@ Para cada uno de los 33 desafios:
   3. Ejecuta solution_code reemplazando read_csv(csv_id) por el DataFrame.
   4. Captura stdout y verifica que expected_keyword aparezca.
 
-Con LOCAL_DATASETS_DIR apuntando a Z-DATASETS corre offline.
+Lee los datasets de pandalyze-backend/datasets (fallback local), asi que corre offline.
 """
 
 import contextlib
