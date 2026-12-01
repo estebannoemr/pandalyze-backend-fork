@@ -62,31 +62,34 @@ def create_app():
 
         # Auto-migracion best-effort: agrega columnas de timing si no existen.
         # Esto evita tener que borrar la DB al actualizar el schema.
+        # PRAGMA y ALTER TABLE ... DATETIME son de SQLite: en PostgreSQL (Supabase)
+        # darían error de sintaxis en cada arranque del backend, así que se saltan.
         try:
-            from sqlalchemy import text as _sa_text
+            if db.engine.dialect.name == "sqlite":
+                from sqlalchemy import text as _sa_text
 
-            with db.engine.connect() as _conn:
-                inspector_rows = _conn.exec_driver_sql(
-                    "PRAGMA table_info(challenge_result)"
-                ).fetchall()
-                existing_cols = {row[1] for row in inspector_rows}
-                alter_stmts = []
-                if "started_at" not in existing_cols:
-                    alter_stmts.append(
-                        "ALTER TABLE challenge_result ADD COLUMN started_at DATETIME"
-                    )
-                if "duration_seconds" not in existing_cols:
-                    alter_stmts.append(
-                        "ALTER TABLE challenge_result ADD COLUMN duration_seconds INTEGER"
-                    )
-                if "active_seconds" not in existing_cols:
-                    alter_stmts.append(
-                        "ALTER TABLE challenge_result ADD COLUMN active_seconds INTEGER"
-                    )
-                for stmt in alter_stmts:
-                    _conn.execute(_sa_text(stmt))
-                if alter_stmts:
-                    _conn.commit()
+                with db.engine.connect() as _conn:
+                    inspector_rows = _conn.exec_driver_sql(
+                        "PRAGMA table_info(challenge_result)"
+                    ).fetchall()
+                    existing_cols = {row[1] for row in inspector_rows}
+                    alter_stmts = []
+                    if "started_at" not in existing_cols:
+                        alter_stmts.append(
+                            "ALTER TABLE challenge_result ADD COLUMN started_at DATETIME"
+                        )
+                    if "duration_seconds" not in existing_cols:
+                        alter_stmts.append(
+                            "ALTER TABLE challenge_result ADD COLUMN duration_seconds INTEGER"
+                        )
+                    if "active_seconds" not in existing_cols:
+                        alter_stmts.append(
+                            "ALTER TABLE challenge_result ADD COLUMN active_seconds INTEGER"
+                        )
+                    for stmt in alter_stmts:
+                        _conn.execute(_sa_text(stmt))
+                    if alter_stmts:
+                        _conn.commit()
         except Exception:
             # Si la tabla no existe todavia (primera corrida), create_all se encarga.
             pass
@@ -94,23 +97,26 @@ def create_app():
         # Auto-migración para soporte de clases. Agrega user.class_id si no
         # existe (SQLite tolera ALTER TABLE ADD COLUMN). create_all() de
         # arriba ya creó la tabla "class" si no existía.
+        # PRAGMA y ALTER TABLE ... DATETIME son de SQLite: en PostgreSQL (Supabase)
+        # darían error de sintaxis en cada arranque del backend, así que se saltan.
         try:
-            from sqlalchemy import text as _sa_text2
+            if db.engine.dialect.name == "sqlite":
+                from sqlalchemy import text as _sa_text2
 
-            with db.engine.connect() as _conn:
-                user_cols = {
-                    row[1]
-                    for row in _conn.exec_driver_sql(
-                        "PRAGMA table_info(user)"
-                    ).fetchall()
-                }
-                if "class_id" not in user_cols:
-                    _conn.execute(
-                        _sa_text2(
-                            "ALTER TABLE user ADD COLUMN class_id INTEGER"
+                with db.engine.connect() as _conn:
+                    user_cols = {
+                        row[1]
+                        for row in _conn.exec_driver_sql(
+                            "PRAGMA table_info(user)"
+                        ).fetchall()
+                    }
+                    if "class_id" not in user_cols:
+                        _conn.execute(
+                            _sa_text2(
+                                "ALTER TABLE user ADD COLUMN class_id INTEGER"
+                            )
                         )
-                    )
-                    _conn.commit()
+                        _conn.commit()
         except Exception:
             pass
 
